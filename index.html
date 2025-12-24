@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>صدقة جارية | بلال محسن</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=IBM+Plex+Arabic:wght@300;500&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+:root {
+  --blue:#1e88e5;
+  --light-bg:#f5f9ff;
+  --dark-bg:#121212;
+  --dark-card:rgba(30,30,30,0.85);
+  --light-text:#f0f0f0;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"IBM Plex Arabic",sans-serif;background:var(--light-bg);color:#0f172a;transition:all .3s;}
+body.dark{background:var(--dark-bg);color:var(--light-text);}
+.container{max-width:1000px;margin:auto;padding:30px 15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(450px,1fr));gap:20px;}
+.card{background:rgba(255,255,255,0.75);backdrop-filter:blur(12px);border-radius:20px;padding:25px;box-shadow:0 20px 40px rgba(0,0,0,.08);position:relative;transition:all .3s;animation:fadeUp .6s ease;}
+body.dark .card{background:var(--dark-card);}
+h1,h2{font-family:"Cairo",sans-serif;color:var(--blue);margin-bottom:10px;}
+p{font-size:18px;line-height:1.7;transition:all .3s;}
+button{background:var(--blue);color:white;border:none;padding:10px 18px;border-radius:12px;font-size:16px;cursor:pointer;transition:.3s;margin:5px 5px 0 0;}
+button:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 10px 20px rgba(30,136,229,.3);}
+.counter{font-size:40px;font-weight:bold;color:var(--blue);text-align:center;margin:10px 0;transition:all .3s;}
+#zikrText{font-size:22px;font-weight:bold;text-align:center;margin-bottom:10px;transition:all .3s;}
+.dark-mode-toggle{position:fixed;top:20px;left:20px;padding:10px 15px;border-radius:12px;background:var(--blue);color:white;font-size:16px;cursor:pointer;z-index:1000;display:flex;align-items:center;gap:5px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.card h2{display:flex;align-items:center;gap:8px;}
+.card:hover{transform:translateY(-5px);box-shadow:0 25px 45px rgba(0,0,0,.12);}
+#duaaText{
+  font-size:18px;
+  text-align:center;
+  transition: opacity 0.5s ease;
+}
+</style>
+</head>
+<body>
+
+<button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+<div class="container">
+
+  <div class="card">
+    <h1>📖 صدقة جارية على روح بلال محسن</h1>
+    <p style="text-align:center">اللهم اجعل هذا العمل نورًا له في قبره</p>
+  </div>
+
+  <div class="card">
+    <h2>🕌 القرآن الكريم</h2>
+    <p id="ayah">جارٍ تحميل القرآن...</p>
+    <button onclick="generateAyah()">آية جديدة</button>
+  </div>
+
+  <div class="card">
+    <h2>🤲 مسبحة رقمية</h2>
+    <p id="zikrText">سبحان الله</p>
+    <div class="counter" id="count">0</div>
+    <button onclick="tasbeeh()">💠 سبح</button>
+    <button onclick="reset()">🔄 تصفير</button>
+  </div>
+
+  <div class="card">
+    <h2>⏰ مواقيت الصلاة (توقيت مصر)</h2>
+    <p id="prayerTimes">جارٍ التحديث...</p>
+  </div>
+
+  <div class="card">
+    <h2>🕊️ دعاء</h2>
+    <p id="duaaText">جارٍ تحميل الدعاء...</p>
+  </div>
+
+</div>
+
+<script>
+// Dark Mode
+function toggleDarkMode(){document.body.classList.toggle("dark");}
+
+// القرآن
+const surahAyahCounts=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+async function generateAyah(){
+  const surah=Math.floor(Math.random()*114)+1;
+  const ayah=Math.floor(Math.random()*surahAyahCounts[surah-1])+1;
+  try{
+    const res=await fetch(`https://api.alquran.cloud/v1/ayah/${surah}:${ayah}/ar`);
+    const data=await res.json();
+    document.getElementById("ayah").innerText=`﴿ ${data.data.text} ﴾\n— ${data.data.surah.name} ${ayah}`;
+  }catch{document.getElementById("ayah").innerText="حدث خطأ حاول مرة أخرى";}
+}
+generateAyah();
+
+// مسبحة
+const tasbeehCycle=[{text:"سبحان الله",max:33},{text:"الحمد لله",max:33},{text:"الله أكبر",max:34}];
+let zikrIndex=0,zikrCount=0;
+function tasbeeh(){
+  zikrCount++;
+  if(zikrCount>tasbeehCycle[zikrIndex].max){zikrIndex=(zikrIndex+1)%tasbeehCycle.length;zikrCount=1;}
+  document.getElementById("count").innerText=zikrCount;
+  document.getElementById("zikrText").innerText=tasbeehCycle[zikrIndex].text;
+  document.getElementById("count").style.transform="scale(1.3)";
+  setTimeout(()=>{document.getElementById("count").style.transform="scale(1)";},200);
+}
+function reset(){zikrIndex=0;zikrCount=0;document.getElementById("count").innerText=0;document.getElementById("zikrText").innerText=tasbeehCycle[0].text;}
+
+// مواقيت الصلاة + Notification
+const prayers={"الفجر":"05:00","الظهر":"12:00","العصر":"15:30","المغرب":"18:00","العشاء":"19:30"};
+
+function updatePrayerTimes(){
+  const now=new Date();
+  let display="";
+  for(let key in prayers){
+    const [h,m]=prayers[key].split(":");
+    const prayerDate=new Date();
+    prayerDate.setHours(parseInt(h),parseInt(m),0,0);
+    let diff=Math.floor((prayerDate-now)/1000);
+    let hours=Math.floor(Math.max(0,diff/3600));
+    let minutes=Math.floor(Math.max(0,(diff%3600)/60));
+    let seconds=Math.floor(Math.max(0,diff%60));
+    display+=`${key} - باقي: ${hours}س ${minutes}د ${seconds}ث<br>`;
+    
+    // Notification عند وقت الصلاة
+    if(diff===0){
+      if(Notification.permission==="granted"){
+        new Notification(`حان وقت ${key} الصلاة`);
+      }
+    }
+  }
+  document.getElementById("prayerTimes").innerHTML=display;
+}
+setInterval(updatePrayerTimes,1000);
+updatePrayerTimes();
+
+// طلب إذن الإشعارات
+if("Notification" in window){
+  Notification.requestPermission();
+}
+
+// أدعية
+const duaaList = [
+  "اللهم اغفر لبلال محسن وارحمه وعافه واعف عنه",
+  "اللهم اجعل قبره روضة من رياض الجنة",
+  "اللهم نور قبره ووسّع مدخله",
+  "اللهم اجعل عمله صدقة جارية لا تنقطع",
+  "اللهم اجمعه مع الصالحين في الفردوس الأعلى"
+];
+
+let duaaIndex = 0;
+const duaaElement = document.getElementById("duaaText");
+
+function changeDuaa() {
+  duaaElement.style.opacity = 0;
+  setTimeout(() => {
+    duaaElement.innerText = duaaList[duaaIndex];
+    duaaElement.style.opacity = 1;
+    duaaIndex = (duaaIndex + 1) % duaaList.length;
+  }, 500);
+}
+
+setInterval(changeDuaa, 7000);
+changeDuaa();
+</script>
+
+</body>
+</html>
